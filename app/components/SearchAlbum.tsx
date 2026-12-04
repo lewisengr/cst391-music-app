@@ -4,7 +4,13 @@ import { useState } from "react";
 import type { Album } from "@/lib/types";
 import AlbumList from "./AlbumList";
 
-export default function SearchAlbum({ albums }: { albums: Album[] }) {
+export default function SearchAlbum({
+  albums,
+  onDeleted,
+}: {
+  albums: Album[];
+  onDeleted?: (id: number) => void;
+}) {
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
   const results = albums.filter((album) =>
@@ -31,7 +37,7 @@ export default function SearchAlbum({ albums }: { albums: Album[] }) {
           </button>
         </div>
       </div>
-      <AlbumList albums={results} />
+      <AlbumList albums={results} onDeleted={onDeleted} />
     </>
   );
 }

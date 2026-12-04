@@ -1,4 +1,4 @@
-type Method = "GET" | "POST" | "PUT";
+type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 async function request<T>(
   path: string,
@@ -35,4 +35,8 @@ export function post<T>(path: string, body: unknown) {
 
 export function put<T>(path: string, body: unknown) {
   return request<T>(path, "PUT", body);
+}
+
+export function del<T>(path: string) {
+  return request<T>(path, "DELETE");
 }

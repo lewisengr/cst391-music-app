@@ -54,7 +54,14 @@ export default function Home() {
           </button>
         </div>
       )}
-      {state.status === "loaded" && <SearchAlbum albums={state.albums} />}
+      {state.status === "loaded" && (
+        <SearchAlbum
+          albums={state.albums}
+          onDeleted={(id) =>
+            setState({ status: "loaded", albums: state.albums.filter((album) => album.id !== id) })
+          }
+        />
+      )}
     </main>
   );
 }
