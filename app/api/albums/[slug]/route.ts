@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { Album, Track } from "@/lib/types";
 
@@ -60,6 +61,9 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ slug: string }> },
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { slug } = await context.params;
   const id = parseInt(slug, 10);
   if (isNaN(id)) {

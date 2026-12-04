@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { requirePageUser } from "@/lib/auth";
 import EditAlbum from "../../components/EditAlbum";
 
 async function AlbumDetailsWithId({
@@ -7,6 +8,7 @@ async function AlbumDetailsWithId({
   params: Promise<{ albumId: string }>;
 }) {
   const { albumId } = await params;
+  await requirePageUser(`/show/${albumId}`);
   return <EditAlbum key={albumId} albumId={albumId} readOnly />;
 }
 

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { requirePageAdmin } from "@/lib/auth";
 import EditAlbum from "../../components/EditAlbum";
 
 async function EditAlbumWithId({
@@ -7,6 +8,7 @@ async function EditAlbumWithId({
   params: Promise<{ albumId: string }>;
 }) {
   const { albumId } = await params;
+  await requirePageAdmin(`/edit/${albumId}`);
   return <EditAlbum key={albumId} albumId={albumId} />;
 }
 

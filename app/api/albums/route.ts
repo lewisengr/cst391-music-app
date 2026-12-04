@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { Album, Track } from "@/lib/types";
 
@@ -10,6 +11,10 @@ export async function GET(request: NextRequest) {
     let albumsData: Album[];
 
     if (albumIdParam) {
+      // Viewing one album requires sign-in; the full list stays public for the home page.
+      const denied = await requireUser();
+      if (denied) return denied;
+
       const idNum = parseInt(albumIdParam, 10);
       if (isNaN(idNum)) {
         return NextResponse.json(
@@ -69,6 +74,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { title, artist, year, description, image, tracks } = body;
@@ -120,6 +128,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { albumId, title, artist, year, description, image, tracks } = body;
