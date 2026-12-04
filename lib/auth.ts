@@ -3,6 +3,7 @@ import GitHubProvider from "next-auth/providers/github";
 import { redirect } from "next/navigation";
 import { jsonError } from "@/lib/http";
 
+// Central authOptions for NextAuth config
 export const authOptions: NextAuthOptions = {
   providers: [
     GitHubProvider({
