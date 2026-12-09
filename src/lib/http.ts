@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ServiceError } from "@/lib/errors";
 
 export function jsonError(status: number, error: string) {
   return NextResponse.json({ error }, { status });
+}
+
+// Turns an error thrown by a service into an HTTP response. Known service
+// errors keep their status and message; anything else is logged and becomes
+// a generic 500 so internal details never reach the client.
+export function toErrorResponse(error: unknown, fallbackMessage: string, context: string) {
+  if (error instanceof ServiceError) {
+    return jsonError(error.status, error.message);
+  }
+  console.error(`${context} error:`, error);
+  return jsonError(500, fallbackMessage);
 }
 
 export function noContent() {
