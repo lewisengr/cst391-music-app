@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { jsonError, noContent, parseId, toErrorResponse } from "@/lib/http";
+import { getActor } from "@/lib/auth";
 import * as playlistService from "@/lib/services/playlistService";
 
 type Context = { params: Promise<{ id: string; trackId: string }> };
@@ -14,7 +15,7 @@ export async function DELETE(_request: NextRequest, context: Context) {
   }
 
   try {
-    await playlistService.removeTrack(playlistId, trackId);
+    await playlistService.removeTrack(await getActor(), playlistId, trackId);
     return noContent();
   } catch (error) {
     return toErrorResponse(

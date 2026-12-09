@@ -36,6 +36,7 @@ export interface PlaylistTrack {
 export interface Playlist {
   id: number;
   userId: number | null;
+  ownerName?: string | null; // owner's GitHub name (shown to admins)
   name: string;
   description: string | null;
   createdAt: string;

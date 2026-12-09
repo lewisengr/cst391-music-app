@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError, parseId, readJsonBody, toErrorResponse } from "@/lib/http";
+import { getActor } from "@/lib/auth";
 import * as playlistService from "@/lib/services/playlistService";
 
 type Context = { params: Promise<{ id: string }> };
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest, context: Context) {
   if (playlistId === null) return jsonError(400, "Invalid playlist id");
 
   try {
-    const entry = await playlistService.addTrack(playlistId, await readJsonBody(request));
+    const entry = await playlistService.addTrack(await getActor(), playlistId, await readJsonBody(request));
     return NextResponse.json(entry, {
       status: 201,
       headers: { Location: `/api/playlists/${playlistId}` },
