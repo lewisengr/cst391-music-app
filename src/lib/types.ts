@@ -17,6 +17,11 @@ export interface Album {
   tracks?: Track[];
 }
 
+// Who is making a request, taken from the server-side session.
+// null means a guest (not signed in).
+export type Role = "admin" | "user";
+export type Actor = { userId: number | null; role: Role } | null;
+
 export interface PlaylistTrack {
   trackId: number;
   position: number;

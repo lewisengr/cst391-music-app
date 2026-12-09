@@ -18,6 +18,13 @@ export class ValidationError extends ServiceError {
   }
 }
 
+// 401: the request needs a signed-in user
+export class UnauthorizedError extends ServiceError {
+  constructor(message = "Sign in required") {
+    super(message, 401);
+  }
+}
+
 // 403: signed in, but the role does not allow this action
 export class ForbiddenError extends ServiceError {
   constructor(message = "You do not have permission to do this") {
