@@ -1,6 +1,7 @@
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 import { redirect } from "next/navigation";
+import { recordSignIn } from "@/lib/services/userService";
 import type { Actor } from "@/lib/types";
 
 // Central authOptions for NextAuth config
@@ -24,11 +25,22 @@ export const authOptions: NextAuthOptions = {
       token.role = admins.includes((token.email ?? "").toLowerCase())
         ? "admin"
         : "user";
+
+      // Save the user in our database at sign-in (and once for sessions that
+      // started before users were stored), and keep their id in the token.
+      if (account || token.userId === undefined) {
+        token.userId = await recordSignIn({
+          githubId: account?.providerAccountId ?? token.sub,
+          email: token.email,
+          name: token.name,
+        });
+      }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.role = token.role;
+        session.user.userId = token.userId;
       }
       return session;
     },
@@ -58,7 +70,7 @@ export async function getActor(): Promise<Actor> {
   const session = await getSession();
   if (!session?.user) return null;
   return {
-    userId: null, // filled in once users are stored (Milestone 5, step 8)
+    userId: session.user.userId ?? null,
     role: session.user.role === "admin" ? "admin" : "user",
   };
 }
