@@ -1,6 +1,7 @@
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { recordSignIn } from "@/lib/services/userService";
 import type { Actor } from "@/lib/types";
 
@@ -47,7 +48,9 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-export function getSession() {
+// The session is per request, so it must never be read during prerendering.
+export async function getSession() {
+  await connection();
   return getServerSession(authOptions);
 }
 
