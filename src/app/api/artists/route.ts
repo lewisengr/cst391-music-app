@@ -1,21 +1,13 @@
 import { connection, NextResponse } from "next/server";
-import { getPool } from "@/lib/db";
-import { Album } from "@/lib/types";
+import { toErrorResponse } from "@/lib/http";
+import * as albumService from "@/lib/services/albumService";
 
+// GET /api/artists  (public)
 export async function GET() {
-  await connection();
+  await connection(); // read the database on every request, not at build time
   try {
-    const pool = getPool();
-    const res = await pool.query(
-      "SELECT DISTINCT artist FROM albums ORDER BY artist",
-    );
-    const artists = res.rows.map((r: Album) => r.artist);
-    return NextResponse.json(artists);
+    return NextResponse.json(await albumService.listArtists());
   } catch (error) {
-    console.error("GET /api/artists error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch artists" },
-      { status: 500 },
-    );
+    return toErrorResponse(error, "Failed to fetch artists", "GET /api/artists");
   }
 }

@@ -1,7 +1,7 @@
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 import { redirect } from "next/navigation";
-import { jsonError } from "@/lib/http";
+import type { Actor } from "@/lib/types";
 
 // Central authOptions for NextAuth config
 export const authOptions: NextAuthOptions = {
@@ -52,14 +52,13 @@ export async function requirePageAdmin(callbackUrl: string) {
   if (session.user?.role !== "admin") redirect("/");
 }
 
-export async function requireUser() {
+// Who is calling an API route, from the server-side session only (never from
+// the request body or query), so a client cannot change its own role.
+export async function getActor(): Promise<Actor> {
   const session = await getSession();
-  return session ? null : jsonError(401, "Sign in required");
-}
-
-export async function requireAdmin() {
-  const session = await getSession();
-  if (!session) return jsonError(401, "Sign in required");
-  if (session.user?.role !== "admin") return jsonError(403, "Admins only");
-  return null;
+  if (!session?.user) return null;
+  return {
+    userId: null, // filled in once users are stored (Milestone 5, step 8)
+    role: session.user.role === "admin" ? "admin" : "user",
+  };
 }

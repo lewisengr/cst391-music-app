@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getPool } from "@/lib/db";
+import { checkConnection } from "@/lib/repositories/healthRepository";
 
 const environment = process.env.NODE_ENV;
 // Hide the password so the connection string is safe to display
@@ -13,11 +13,7 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   try {
-    const db = getPool();
-    let { rows } = await db.query("select now() as now");
-    const now = rows[0]?.now;
-    ({ rows } = await db.query("SELECT artist FROM albums LIMIT 1"));
-    const artist = rows[0]?.artist;
+    const { now, artist } = await checkConnection();
     res.status(200).json({
       time: now,
       artist: artist,
