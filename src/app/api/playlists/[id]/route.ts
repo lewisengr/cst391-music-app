@@ -1,82 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jsonError, noContent, parseId, readJsonBody } from "@/lib/http";
-import {
-  deletePlaylist,
-  getPlaylist,
-  updatePlaylist,
-  validatePlaylistInput,
-} from "@/lib/playlists";
+import { jsonError, noContent, parseId, readJsonBody, toErrorResponse } from "@/lib/http";
+import * as playlistService from "@/lib/services/playlistService";
 
 type Context = { params: Promise<{ id: string }> };
 
 // GET /api/playlists/:id
 export async function GET(_request: NextRequest, context: Context) {
   const id = parseId((await context.params).id);
-  if (id === null) {
-    return jsonError(400, "Invalid playlist id");
-  }
+  if (id === null) return jsonError(400, "Invalid playlist id");
 
   try {
-    const playlist = await getPlaylist(id);
-
-    if (!playlist) {
-      return jsonError(404, "Playlist not found");
-    }
-    return NextResponse.json(playlist);
+    return NextResponse.json(await playlistService.getPlaylist(id));
   } catch (error) {
-    console.error(`GET /api/playlists/${id} error:`, error);
-    return jsonError(500, "Failed to fetch playlist");
+    return toErrorResponse(error, "Failed to fetch playlist", `GET /api/playlists/${id}`);
   }
 }
 
 // PUT /api/playlists/:id  { name, description? }
 export async function PUT(request: NextRequest, context: Context) {
   const id = parseId((await context.params).id);
-
-  if (id === null) {
-    return jsonError(400, "Invalid playlist id");
-  }
-
-  const body = await readJsonBody(request);
-
-  if (body === undefined) {
-    return jsonError(400, "Invalid JSON body");
-  }
-
-  const input = validatePlaylistInput(body, { allowUserId: false });
-
-  if ("error" in input) {
-    return jsonError(400, input.error);
-  }
+  if (id === null) return jsonError(400, "Invalid playlist id");
 
   try {
-    const playlist = await updatePlaylist(id, input.value);
-
-    if (!playlist) {
-      return jsonError(404, "Playlist not found");
-    }
-    return NextResponse.json(playlist);
+    return NextResponse.json(
+      await playlistService.updatePlaylist(id, await readJsonBody(request)),
+    );
   } catch (error) {
-    console.error(`PUT /api/playlists/${id} error:`, error);
-    return jsonError(500, "Failed to update playlist");
+    return toErrorResponse(error, "Failed to update playlist", `PUT /api/playlists/${id}`);
   }
 }
 
 // DELETE /api/playlists/:id
 export async function DELETE(_request: NextRequest, context: Context) {
   const id = parseId((await context.params).id);
-
-  if (id === null) {
-    return jsonError(400, "Invalid playlist id");
-  }
+  if (id === null) return jsonError(400, "Invalid playlist id");
 
   try {
-    if (!(await deletePlaylist(id))) {
-      return jsonError(404, "Playlist not found");
-    }
+    await playlistService.deletePlaylist(id);
     return noContent();
   } catch (error) {
-    console.error(`DELETE /api/playlists/${id} error:`, error);
-    return jsonError(500, "Failed to delete playlist");
+    return toErrorResponse(error, "Failed to delete playlist", `DELETE /api/playlists/${id}`);
   }
 }
