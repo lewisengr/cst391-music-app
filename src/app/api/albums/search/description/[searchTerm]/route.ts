@@ -9,7 +9,9 @@ export async function GET(
 ) {
   const { searchTerm } = await context.params;
   try {
-    return NextResponse.json(await albumService.searchAlbums("description", searchTerm));
+    return NextResponse.json(
+      await albumService.searchAlbums("description", searchTerm),
+    );
   } catch (error) {
     return toErrorResponse(
       error,

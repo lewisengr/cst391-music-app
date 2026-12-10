@@ -10,12 +10,11 @@ import { requireSignedIn } from "@/lib/services/authorization";
 import type { Actor, Playlist, PlaylistTrack } from "@/lib/types";
 
 // Playlist rules:
-//   guest -> 401 on every action
-//   user  -> only their own playlists; someone else's playlist is a 404,
-//            so a user cannot even tell that it exists
-//   admin -> every playlist (with owner names)
-// New playlists always belong to the signed-in user; the owner is never
-// taken from the request.
+// guest: 401 on every action
+// user: only their own playlists
+// admin: every playlist
+
+// New playlists always belong to the signed-in user
 
 export const NAME_MAX_LENGTH = 100;
 export const DESCRIPTION_MAX_LENGTH = 500;
@@ -24,6 +23,20 @@ export async function listPlaylists(actor: Actor): Promise<Playlist[]> {
   const signedIn = requireSignedIn(actor);
   if (signedIn.role === "admin") return playlists.findAll(null);
   return playlists.findAll(ownerId(signedIn));
+}
+
+// Loads a playlist for: admins - may use any playlist
+// users - only their own playlist
+async function findAccessible(actor: Actor, id: number): Promise<Playlist> {
+  const signedIn = requireSignedIn(actor);
+  const playlist = await playlists.findById(id);
+  if (
+    !playlist ||
+    (signedIn.role !== "admin" && playlist.userId !== ownerId(signedIn))
+  ) {
+    throw new NotFoundError("Playlist not found");
+  }
+  return playlist;
 }
 
 export async function getPlaylist(actor: Actor, id: number): Promise<Playlist> {
@@ -142,18 +155,4 @@ function ownerId(actor: NonNullable<Actor>): number {
     throw new UnauthorizedError("Please sign out and sign in again");
   }
   return actor.userId;
-}
-
-// Loads a playlist the actor may use. Admins may use any playlist; users only
-// their own. Anything else is reported as missing (404), not forbidden.
-async function findAccessible(actor: Actor, id: number): Promise<Playlist> {
-  const signedIn = requireSignedIn(actor);
-  const playlist = await playlists.findById(id);
-  if (
-    !playlist ||
-    (signedIn.role !== "admin" && playlist.userId !== ownerId(signedIn))
-  ) {
-    throw new NotFoundError("Playlist not found");
-  }
-  return playlist;
 }

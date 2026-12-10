@@ -11,7 +11,11 @@ export async function GET(_request: NextRequest, context: Context) {
   try {
     return NextResponse.json(await albumService.getAlbumsByArtist(artist));
   } catch (error) {
-    return toErrorResponse(error, "Failed to fetch albums by artist", `GET /api/albums/${artist}`);
+    return toErrorResponse(
+      error,
+      "Failed to fetch albums by artist",
+      `GET /api/albums/${artist}`,
+    );
   }
 }
 
@@ -25,6 +29,10 @@ export async function DELETE(_request: NextRequest, context: Context) {
     await albumService.deleteAlbum(await getActor(), id);
     return NextResponse.json({ message: `Album ${id} deleted` });
   } catch (error) {
-    return toErrorResponse(error, "Failed to delete album", `DELETE /api/albums/${id}`);
+    return toErrorResponse(
+      error,
+      "Failed to delete album",
+      `DELETE /api/albums/${id}`,
+    );
   }
 }

@@ -9,7 +9,7 @@ export default function NavBar() {
   const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === "admin";
 
-  // Playlists are for signed-in users; admins manage everyone's.
+  // Playlists are for signed in users (admins manage everyone)
   const links = [
     ...(session ? [{ href: "/playlists", label: isAdmin ? "Playlists (All)" : "My Playlists" }] : []),
     ...(isAdmin ? [{ href: "/new", label: "New Album" }] : []),

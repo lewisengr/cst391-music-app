@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jsonError, noContent, parseId, readJsonBody, toErrorResponse } from "@/lib/http";
+import {
+  jsonError,
+  noContent,
+  parseId,
+  readJsonBody,
+  toErrorResponse,
+} from "@/lib/http";
 import { getActor } from "@/lib/auth";
 import * as playlistService from "@/lib/services/playlistService";
 
@@ -11,9 +17,15 @@ export async function GET(_request: NextRequest, context: Context) {
   if (id === null) return jsonError(400, "Invalid playlist id");
 
   try {
-    return NextResponse.json(await playlistService.getPlaylist(await getActor(), id));
+    return NextResponse.json(
+      await playlistService.getPlaylist(await getActor(), id),
+    );
   } catch (error) {
-    return toErrorResponse(error, "Failed to fetch playlist", `GET /api/playlists/${id}`);
+    return toErrorResponse(
+      error,
+      "Failed to fetch playlist",
+      `GET /api/playlists/${id}`,
+    );
   }
 }
 
@@ -24,10 +36,18 @@ export async function PUT(request: NextRequest, context: Context) {
 
   try {
     return NextResponse.json(
-      await playlistService.updatePlaylist(await getActor(), id, await readJsonBody(request)),
+      await playlistService.updatePlaylist(
+        await getActor(),
+        id,
+        await readJsonBody(request),
+      ),
     );
   } catch (error) {
-    return toErrorResponse(error, "Failed to update playlist", `PUT /api/playlists/${id}`);
+    return toErrorResponse(
+      error,
+      "Failed to update playlist",
+      `PUT /api/playlists/${id}`,
+    );
   }
 }
 
@@ -40,6 +60,10 @@ export async function DELETE(_request: NextRequest, context: Context) {
     await playlistService.deletePlaylist(await getActor(), id);
     return noContent();
   } catch (error) {
-    return toErrorResponse(error, "Failed to delete playlist", `DELETE /api/playlists/${id}`);
+    return toErrorResponse(
+      error,
+      "Failed to delete playlist",
+      `DELETE /api/playlists/${id}`,
+    );
   }
 }

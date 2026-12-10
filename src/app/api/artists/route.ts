@@ -8,6 +8,10 @@ export async function GET() {
   try {
     return NextResponse.json(await albumService.listArtists());
   } catch (error) {
-    return toErrorResponse(error, "Failed to fetch artists", "GET /api/artists");
+    return toErrorResponse(
+      error,
+      "Failed to fetch artists",
+      "GET /api/artists",
+    );
   }
 }

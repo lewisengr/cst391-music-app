@@ -8,7 +8,11 @@ export function jsonError(status: number, error: string) {
 // Turns an error thrown by a service into an HTTP response. Known service
 // errors keep their status and message; anything else is logged and becomes
 // a generic 500 so internal details never reach the client.
-export function toErrorResponse(error: unknown, fallbackMessage: string, context: string) {
+export function toErrorResponse(
+  error: unknown,
+  fallbackMessage: string,
+  context: string,
+) {
   if (error instanceof ServiceError) {
     return jsonError(error.status, error.message);
   }

@@ -1,7 +1,5 @@
 import { getPool } from "@/lib/db";
 
-// All SQL for the users table lives here.
-
 export interface GitHubUser {
   githubId: string;
   email: string | null;

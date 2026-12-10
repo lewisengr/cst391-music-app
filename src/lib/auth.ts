@@ -27,8 +27,7 @@ export const authOptions: NextAuthOptions = {
         ? "admin"
         : "user";
 
-      // Save the user in our database at sign-in (and once for sessions that
-      // started before users were stored), and keep their id in the token.
+      // Save the user in DB at signin and keep id in the token
       if (account || token.userId === undefined) {
         token.userId = await recordSignIn({
           githubId: account?.providerAccountId ?? token.sub,
@@ -48,6 +47,17 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
+// Who is calling an API route, from the server side session only (not from
+// the request body), so a client cannot change its own role
+export async function getActor(): Promise<Actor> {
+  const session = await getSession();
+  if (!session?.user) return null;
+  return {
+    userId: session.user.userId ?? null,
+    role: session.user.role === "admin" ? "admin" : "user",
+  };
+}
+
 // The session is per request, so it must never be read during prerendering.
 export async function getSession() {
   await connection();
@@ -65,15 +75,4 @@ export async function requirePageUser(callbackUrl: string) {
 export async function requirePageAdmin(callbackUrl: string) {
   const session = await requirePageUser(callbackUrl);
   if (session.user?.role !== "admin") redirect("/");
-}
-
-// Who is calling an API route, from the server-side session only (never from
-// the request body or query), so a client cannot change its own role.
-export async function getActor(): Promise<Actor> {
-  const session = await getSession();
-  if (!session?.user) return null;
-  return {
-    userId: session.user.userId ?? null,
-    role: session.user.role === "admin" ? "admin" : "user",
-  };
 }

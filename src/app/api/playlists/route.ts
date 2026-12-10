@@ -7,9 +7,15 @@ import * as playlistService from "@/lib/services/playlistService";
 // user: their own playlists; admin: every playlist, with owner names
 export async function GET() {
   try {
-    return NextResponse.json(await playlistService.listPlaylists(await getActor()));
+    return NextResponse.json(
+      await playlistService.listPlaylists(await getActor()),
+    );
   } catch (error) {
-    return toErrorResponse(error, "Failed to fetch playlists", "GET /api/playlists");
+    return toErrorResponse(
+      error,
+      "Failed to fetch playlists",
+      "GET /api/playlists",
+    );
   }
 }
 
@@ -26,6 +32,10 @@ export async function POST(request: NextRequest) {
       headers: { Location: `/api/playlists/${playlist.id}` },
     });
   } catch (error) {
-    return toErrorResponse(error, "Failed to create playlist", "POST /api/playlists");
+    return toErrorResponse(
+      error,
+      "Failed to create playlist",
+      "POST /api/playlists",
+    );
   }
 }

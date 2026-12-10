@@ -1,8 +1,6 @@
 import { getPool } from "@/lib/db";
 import type { Album, Track } from "@/lib/types";
 
-// All SQL for the albums and tracks tables lives here.
-
 interface AlbumRow {
   id: number;
   title: string;
@@ -42,7 +40,13 @@ async function withTracks(albums: AlbumRow[]): Promise<Album[]> {
   const tracksByAlbum = new Map<number, Track[]>();
   for (const t of tracksRes.rows) {
     const list = tracksByAlbum.get(t.album_id) ?? [];
-    list.push({ id: t.id, number: t.number, title: t.title, lyrics: t.lyrics, video: t.video_url });
+    list.push({
+      id: t.id,
+      number: t.number,
+      title: t.title,
+      lyrics: t.lyrics,
+      video: t.video_url,
+    });
     tracksByAlbum.set(t.album_id, list);
   }
 
@@ -58,7 +62,10 @@ async function withTracks(albums: AlbumRow[]): Promise<Album[]> {
 }
 
 async function findWhere(where: string, params: unknown[]): Promise<Album[]> {
-  const res = await getPool().query<AlbumRow>(`SELECT * FROM albums ${where}`, params);
+  const res = await getPool().query<AlbumRow>(
+    `SELECT * FROM albums ${where}`,
+    params,
+  );
   return withTracks(res.rows);
 }
 
@@ -90,7 +97,7 @@ export async function listArtists(): Promise<string[]> {
   return res.rows.map((r) => r.artist);
 }
 
-// Inserts the album and its tracks in one transaction; returns the new id.
+// Inserts the album and its tracks in one transaction, returns the new id
 export async function create(album: AlbumInput): Promise<number> {
   const client = await getPool().connect();
   try {
@@ -129,7 +136,14 @@ export async function update(id: number, album: AlbumInput): Promise<boolean> {
     const res = await client.query(
       `UPDATE albums SET title = $1, artist = $2, description = $3, year = $4, image = $5
         WHERE id = $6`,
-      [album.title, album.artist, album.description, album.year, album.image, id],
+      [
+        album.title,
+        album.artist,
+        album.description,
+        album.year,
+        album.image,
+        id,
+      ],
     );
     if (res.rowCount === 0) {
       await client.query("ROLLBACK");

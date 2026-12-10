@@ -17,8 +17,7 @@ export interface Album {
   tracks?: Track[];
 }
 
-// Who is making a request, taken from the server-side session.
-// null means a guest (not signed in).
+// Who is making a request taken from the server side session
 export type Role = "admin" | "user";
 export type Actor = { userId: number | null; role: Role } | null;
 
